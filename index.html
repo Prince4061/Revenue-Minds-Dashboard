@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesPulse — Live Sales Dashboard</title>
+    <meta name="description" content="Real-time sales dashboard powered by Google Sheets data with live updates and analytics.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Main App -->
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                            <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#logoGrad)" stroke-width="2" fill="none"/>
+                            <path d="M14 8L20 11V17L14 20L8 17V11L14 8Z" fill="url(#logoGrad2)" opacity="0.8"/>
+                            <defs>
+                                <linearGradient id="logoGrad" x1="2" y1="2" x2="26" y2="26">
+                                    <stop stop-color="#6366f1"/>
+                                    <stop offset="1" stop-color="#a855f7"/>
+                                </linearGradient>
+                                <linearGradient id="logoGrad2" x1="8" y1="8" x2="20" y2="20">
+                                    <stop stop-color="#818cf8"/>
+                                    <stop offset="1" stop-color="#c084fc"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="logo-text">SalesPulse</h1>
+                        <p class="logo-sub">Live Dashboard</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="live-indicator" id="liveIndicator">
+                    <span class="live-dot"></span>
+                    <span class="live-text">LIVE</span>
+                </div>
+                <div class="last-updated" id="lastUpdated">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>Loading...</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" title="Refresh Now">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card kpi-revenue">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <p class="kpi-label">Total Revenue</p>
+                    <h2 class="kpi-value" id="totalRevenue">₹0</h2>
+                    <p class="kpi-sub" id="revenueSub">All time</p>
+                </div>
+                <div class="kpi-sparkline" id="revenueSparkline"></div>
+            </div>
+
+            <div class="kpi-card kpi-orders">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <p class="kpi-label">Total Orders</p>
+                    <h2 class="kpi-value" id="totalOrders">0</h2>
+                    <p class="kpi-sub" id="ordersSub">Transactions</p>
+                </div>
+                <div class="kpi-sparkline" id="ordersSparkline"></div>
+            </div>
+
+            <div class="kpi-card kpi-units">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <p class="kpi-label">Units Sold</p>
+                    <h2 class="kpi-value" id="totalUnits">0</h2>
+                    <p class="kpi-sub" id="unitsSub">Total quantity</p>
+                </div>
+                <div class="kpi-sparkline" id="unitsSparkline"></div>
+            </div>
+
+            <div class="kpi-card kpi-customers">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <p class="kpi-label">Customers</p>
+                    <h2 class="kpi-value" id="totalCustomers">0</h2>
+                    <p class="kpi-sub" id="customersSub">Unique buyers</p>
+                </div>
+                <div class="kpi-sparkline" id="customersSparkline"></div>
+            </div>
+        </section>
+
+        <!-- Charts & Analytics -->
+        <section class="charts-grid">
+            <!-- Category Breakdown -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Category Breakdown</h3>
+                    <span class="chart-badge">Revenue Share</span>
+                </div>
+                <div class="chart-body">
+                    <div class="donut-container" id="donutChart"></div>
+                    <div class="donut-legend" id="donutLegend"></div>
+                </div>
+            </div>
+
+            <!-- Daily Sales Bar Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Daily Sales</h3>
+                    <span class="chart-badge">Revenue by Date</span>
+                </div>
+                <div class="chart-body">
+                    <div class="bar-chart" id="barChart"></div>
+                </div>
+            </div>
+
+            <!-- Top Products -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Top Products</h3>
+                    <span class="chart-badge">By Revenue</span>
+                </div>
+                <div class="chart-body">
+                    <div class="top-products" id="topProducts"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Table -->
+        <section class="table-card">
+            <div class="table-header">
+                <h3 class="table-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Recent Transactions
+                </h3>
+                <div class="table-controls">
+                    <div class="search-box">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search transactions..." />
+                    </div>
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="all">All Categories</option>
+                        <option value="phones">📱 Phones</option>
+                        <option value="accessories">🎧 Accessories</option>
+                        <option value="service">🔧 Service</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                            <th>Customer</th>
+                            <th>Mobile</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="loading-row">
+                            <td colspan="8">
+                                <div class="loader"></div>
+                                <span>Loading data from Google Sheets...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data auto-refreshes every <strong>30 seconds</strong> from Google Sheets</p>
+            <p class="footer-link">
+                <a href="https://docs.google.com/spreadsheets/d/1kdK-CLl5gZa0iUtTprHstVuSVtm_ncGbb454bkyM0wk/edit" target="_blank">
+                    Open Source Sheet ↗
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
